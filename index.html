@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>《玉山六獸・金彩迎春》飄帶</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<style>
+  :root{
+    --bg:#f0c75a; --card:#fff; --ink:#123c35; --green:#00665a; --deep:#123c35;
+    --soft:#dfeae6; --gold:#ffd97a; --line:#b9c9c4; --red:#b3372f; --muted:#5d716c;
+  }
+  /* 所有數字（含時間的 : 和日期的 /）一律用 Arial */
+  @font-face{font-family:"NumArial";src:local("Arial"),local("ArialMT"),local("Liberation Sans");font-weight:400;unicode-range:U+0030-003A,U+002F}
+  @font-face{font-family:"NumArial";src:local("Arial Bold"),local("Arial-BoldMT"),local("Arial"),local("Liberation Sans Bold"),local("Liberation Sans");font-weight:700 900;unicode-range:U+0030-003A,U+002F}
+  *{box-sizing:border-box}
+  input,button{font-family:inherit}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:linear-gradient(180deg,#f9e08a 0%,#f0c75a 45%,#e3ae3c 100%) fixed var(--bg);min-height:100vh;color:var(--ink);overflow-x:hidden;
+    font-family:"NumArial","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    font-size:16px;line-height:1.6}
+  .wrap{max-width:520px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-right)) max(40px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  header{margin-bottom:10px}
+  .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+  .crumb{font-size:14px;color:#5a4712}
+  h1{margin:0;font-size:clamp(19px,6.3vw,28px);line-height:1.3;white-space:nowrap}
+  .event{font-size:clamp(12px,3.7vw,19px);white-space:nowrap;font-weight:700;color:var(--green);margin-top:2px}
+  .queue{background:#fff1cf;color:#6b4a00;border-radius:14px;padding:12px 10px;margin-bottom:12px;font-weight:700;font-size:clamp(15px,4.5vw,19px);text-align:center}
+  .ghost{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;
+    padding:6px 10px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer;margin-left:auto;flex:none}
+  .stat{background:var(--deep);color:#fff;border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:0 4px 14px rgba(90,60,0,.25);
+    display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 6px;white-space:nowrap;font-weight:700;font-size:clamp(28px,8.6vw,40px)}
+  .stat b{font-size:clamp(52px,16.5vw,80px);line-height:1;color:var(--gold);font-weight:800;margin:0 2px}
+  .stat .sub.row{flex-basis:100%;text-align:center;font-size:clamp(22px,7vw,30px);font-weight:700;border-top:1px solid rgba(255,255,255,.25);margin-top:6px;padding-top:4px}
+  .stat .sub.row .n{color:var(--gold)}
+  .stat .sub.now{flex-basis:100%;text-align:center;font-size:clamp(15px,4.6vw,20px);font-weight:400;opacity:.9;margin-top:2px}
+  .stat .sub.now .n{font-weight:700;font-variant-numeric:tabular-nums}
+  body.adm .stat .sub.now{font-size:14px}
+  .card{background:var(--card);border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 2px 8px rgba(90,60,0,.12)}
+  label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+  input[type=text],input[type=password],input[type=email]{width:100%;font-size:18px;padding:13px 14px;
+    border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);outline:none}
+  input:focus{border-color:var(--green)}
+  .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--green);color:#fff;
+    font-size:17px;font-weight:700;padding:14px;margin-top:12px;cursor:pointer;letter-spacing:1px}
+  .btn.big{font-size:clamp(21px,6.6vw,32px);padding:18px 6px;letter-spacing:1px}
+  .btn:disabled{opacity:.5}
+  .btn.soft{background:var(--soft);color:var(--ink)}
+  .info{background:rgba(255,255,255,.7);border-radius:16px;padding:10px 14px;margin-bottom:10px;font-size:clamp(13px,3.9vw,16px)}
+  .info div{display:flex;gap:10px;padding:3px 0;align-items:baseline}
+  .info span{flex:none;color:var(--muted);font-weight:700;white-space:nowrap}
+  .info b{color:var(--ink)}
+  .info span.tm{color:var(--green);min-width:3.4em;font-variant-numeric:tabular-nums}
+  .info .head1{display:block;text-align:center;border-bottom:1px solid rgba(18,60,53,.15);padding-bottom:6px;margin-bottom:4px}
+  .info b.one{white-space:nowrap;font-size:clamp(14px,4.3vw,21px);letter-spacing:-.3px;color:var(--red)}
+  .sec{margin:0 0 2px;font-size:20px}
+  .tabs{display:flex;gap:4px;background:#e9efec;border-radius:14px;padding:4px;margin-bottom:10px}
+  .tabs button{flex:1;border:0;background:none;color:var(--ink);border-radius:11px;padding:11px 4px;font-size:16px;font-weight:700;cursor:pointer}
+  .tabs button.on{background:var(--deep);color:#fff}
+  .tabs button.off{color:#9aa5a1}
+  .tabs button.on.off{background:#aab3b0;color:#fff}
+  #claimForm.locked label,#claimForm.locked .chk,#claimForm.locked .red,#claimForm.locked .foot1{opacity:.45}
+  #claimForm.locked input{background:#eceeed;color:#9aa5a1}
+  #claimForm.locked .btn{background:#aab3b0;opacity:1}
+  .tip{font-size:13px;color:var(--muted);margin:0 0 4px}
+  .red{font-size:13px;color:var(--red);margin:6px 0 0}
+  .foot1{font-size:13px;color:var(--muted);text-align:center;margin:10px 0 0}
+  .full{background:var(--red);color:#fff;border-radius:14px;padding:16px;text-align:center;font-size:26px;font-weight:700;letter-spacing:2px;margin-top:8px}
+  .full small{display:block;font-size:14px;font-weight:400;letter-spacing:0;margin-top:4px}
+  #claimForm>label:not(.chk){font-size:clamp(20px,6.4vw,28px);line-height:1.3;margin:14px 0 6px;white-space:nowrap}
+  #claimForm>label small{font-size:.6em;font-weight:700}
+  .chk{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:400;margin-top:12px}
+  .chk input{width:24px;height:24px;accent-color:var(--green);flex:none}
+  .chk a{color:var(--green);font-weight:700}
+  .notice p{margin:0 0 8px} .notice p:last-child{margin:0}
+  .notice .nt{font-size:18px}
+  .notice .warn{color:var(--red);font-weight:700;font-size:clamp(18px,5.4vw,26px);line-height:1.35}
+  .warn2{color:var(--red);font-weight:700;font-size:clamp(17px,5vw,22px);line-height:1.4;margin:8px 0 0}
+  .when{margin:2px 0 4px;color:var(--red);font-weight:700;font-size:clamp(14px,4.3vw,18px)}
+  .notes{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--muted)} .notes li{margin:2px 0}
+  .hint{font-size:14px;color:var(--muted);margin:8px 0 0}
+  .hide{display:none!important}
+  .msg{border-radius:14px;padding:12px 14px;margin-top:12px;font-weight:700;overflow-wrap:anywhere}
+  .msg.ok{background:#dff3e6;color:#0c5a2e}
+  .msg.bad{background:#fbe3e0;color:var(--red)}
+  .msg.warn{background:#fff1cf;color:#6b4a00}
+  .msg small{display:block;font-weight:400;font-size:14px}
+  #stateBox{text-align:center;font-size:clamp(26px,8vw,32px);line-height:1.3;padding:14px 8px}
+  #stateBox small{font-size:clamp(18px,5.3vw,24px);font-weight:700;margin-top:4px;line-height:1.4}
+  /* 票券 */
+  .ticket{text-align:center}
+  .ticket .cap{font-size:16px;color:var(--muted)}
+  .ticket .no{font-size:clamp(84px,30vw,128px);letter-spacing:2px;line-height:1.05;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
+  .ticket .who{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+  .qr{display:inline-block;background:#fff;padding:10px;border:2px solid var(--ink);border-radius:16px;margin:12px 0 6px}
+  .qr img{display:block;width:min(200px,56vw);height:min(200px,56vw);image-rendering:pixelated}
+  .live{font-size:15px;color:var(--muted)} .live b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;border-radius:999px;padding:6px 18px;font-weight:700;margin-top:10px}
+  .badge.wait{background:#fff1cf;color:#6b4a00}
+  #tBadge{font-size:clamp(26px,8.5vw,34px);padding:8px 26px;line-height:1.3}
+  .badge.done{background:var(--deep);color:var(--gold)}
+  .ticket.used .qr{opacity:.25}
+  .link{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:14px;margin-top:14px;cursor:pointer}
+  /* 管理者 */
+  video{width:100%;height:min(44vh,92vw);border-radius:14px;background:#000;margin-bottom:10px;object-fit:cover;display:block}
+  /* 管理者畫面：標題與統計縮小，讓鏡頭、序號輸入在一個畫面內 */
+  body.adm h1{font-size:18px}
+  body.adm .stat{padding:6px 10px;font-size:18px;margin-bottom:8px;border-radius:14px}
+  body.adm .stat b{font-size:30px}
+  body.adm .stat .sub.row{font-size:16px;margin-top:4px;padding-top:2px}
+  body.adm .card{padding:12px}
+  .norow{display:flex;gap:8px;margin-top:10px}
+  .norow input{flex:1;min-width:0;text-align:center;font-size:22px;font-weight:700}
+  .norow .btn{width:auto;margin:0;padding:0 22px;flex:none}
+  details{background:var(--card);border-radius:22px;padding:16px 18px;margin-bottom:12px}
+  summary{font-weight:700;cursor:pointer}
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+  th,td{text-align:left;padding:6px 3px;border-bottom:1px solid #e6ece9;vertical-align:middle;overflow-wrap:anywhere}
+  td .mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 8px;font-size:13px;cursor:pointer;color:var(--ink);white-space:nowrap}
+  /* 視窗 */
+  .mask{position:fixed;inset:0;background:rgba(18,60,53,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+  .mask .card{width:100%;max-width:380px;margin:0;max-height:92vh;overflow:auto}
+  .mask h2{margin:0 0 4px;font-size:20px}
+  .okbox{text-align:center} .okt{font-size:22px;font-weight:700;color:var(--green)}
+  .okn{font-size:26px;font-weight:700;margin-top:6px;overflow-wrap:anywhere} .okn b{font-size:clamp(52px,17vw,72px);line-height:1.1;color:var(--green);margin:0 6px}
+  .okbox.alert{background:var(--red);color:#fff} .okbox.alert .okt,.okbox.alert .okn b,.okbox.alert .hint{color:#fff}
+  .okbox.alert .okt{font-size:34px}
+  .okbox.good{background:#0c7a43;color:#fff} .okbox.good .okt,.okbox.good .okn b{color:#fff}
+  .okbox.good .okt{font-size:34px}
+  .how{background:var(--card);border-radius:22px;padding:16px 18px;font-size:15px}
+  .how b{font-size:17px} .how p{margin:6px 0 0} .how .no{color:var(--red);font-weight:700}
+  .credit{text-align:center;font-size:13px;line-height:1.8;color:#5a4712;margin-top:18px}
+  .credit a{color:var(--green);font-weight:700;text-decoration:none}
+  @media (max-width:380px){ .card,details{padding:14px;border-radius:18px} .wrap{padding-top:10px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="toprow">
+      <div class="crumb" id="crumb"></div>
+      <button class="ghost" id="adminBtn">管理者（北屯 I 人）</button>
+    </div>
+    <h1 id="title">《玉山六獸・金彩迎春》飄帶</h1>
+  </header>
+
+  <div class="info" id="infoBox">
+    <div class="head1"><b class="one">12/26（六）上午 11:11 起 111 條額滿為止</b></div>
+    <div><span class="tm">11:11</span><b>開放預約（預約完成後開放查詢）</b></div>
+    <div><span class="tm">13:50</span><b>開放顯示 QR Code（至 15:00）</b></div>
+    <div><span class="tm">14:15</span><b>開始排隊</b></div>
+    <div><span class="tm">14:30</span><b>核銷後陸續發放</b></div>
+    <div><span class="tm">📍地點</span><b>水湳生態公園牌樓後方</b></div>
+  </div>
+
+  <div class="msg warn hide" id="cfgWarn">尚未設定 API_URL<small>請把 Apps Script 網頁應用程式網址貼到本檔最上方的 API_URL。</small></div>
+
+  <div class="stat">
+    <span class="sub">剩餘</span><b id="sRemain">–</b><span class="sub">/ <span id="sTotal">111</span> 條</span>
+    <span class="sub row">已預約 <span id="sIssued" class="n">0</span> 條<span id="redWrap" class="hide">・已領取 <span id="sRedeemed" class="n">0</span></span></span>
+    <span class="sub now">目前時間 <span id="nowClock" class="n"></span></span>
+  </div>
+
+  <!-- ===== 一般人員 ===== -->
+  <section id="userView">
+    <div class="card" id="claimCard">
+      <div class="tabs"><button id="tabBook" class="on">我要預約</button><button id="tabFind">查詢核銷號</button></div>
+      <p class="tip" id="bookTip">每個 Threads 帳號及 Email 各限預約一次，依預約順序給號。<br>同一支手機僅限預約一次。</p>
+      <p class="tip hide" id="findHint">輸入預約時的 Threads 帳號和 Email，兩者相符即顯示序號；QR Code 僅 12/26 13:50～15:00 開放顯示。</p>
+      <div class="full hide" id="fullBox">預約額滿<small>名額已全數預約完畢。</small></div>
+      <div class="msg warn hide" id="stateBox"></div>
+      <div id="claimForm">
+        <label for="acc">Threads 帳號<small>（最前方免填 @）</small></label>
+        <input type="text" id="acc" placeholder="請務必輸入正確，錯誤無法領" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40">
+        <label for="em">Email</label>
+        <input type="email" id="em" placeholder="name@example.com" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="100">
+        <label class="chk" id="folRow"><input type="checkbox" id="fol"> <span>我已追蹤 <a href="https://www.threads.com/@kaoruhsu23" target="_blank" rel="noopener">@kaoruhsu23</a></span></label>
+        <p class="red" id="folWarn">未追蹤將自動取消領取資格，恕不另行通知。</p>
+        <button class="btn" id="claimBtn" style="font-size:19px;padding:15px">確認預約</button>
+        <p class="foot1" id="bookNotes">Email 僅供本次活動核對使用</p>
+      </div>
+      <div id="claimMsg"></div>
+    </div>
+
+    <div class="card ticket hide" id="ticketCard">
+      <div class="badge done hide" id="tOk" style="margin:0 0 6px">✓ 預約成功</div>
+      <div class="cap">您的序號</div>
+      <div class="no" id="tNo"></div>
+      <div class="who" id="tWho"></div>
+      <div class="qr" id="tQrBox"><img id="tQr" alt="核銷 QR Code"></div>
+      <div class="live" id="tLive">現在時間 <b id="tClock"></b></div>
+      <div><span class="badge wait" id="tBadge">待核銷</span></div>
+      <p class="hint" id="tHint"></p>
+      <button class="link" id="switchBtn">不是我？改用其他帳號</button>
+    </div>
+
+    <div class="how">
+      <b>📱 【預約及領取方式】</b>
+      <p>① 預約成功後僅會取得序號。</p>
+      <p>② 12/26 當天 13:50～15:00，請點選「查詢核銷號」，輸入預約時相同的 Threads 帳號和 Email，即可顯示 QR Code。</p>
+      <p>③ 排隊時請提前開啟 QR Code 畫面，現場出示即時畫面供掃描核銷。</p>
+      <p class="no">⚠️ 恕不接受截圖領取，請務必攜帶本人手機！</p>
+      <p>感謝大家的配合！💕</p>
+    </div>
+  </section>
+
+  <!-- ===== 管理者 ===== -->
+  <section id="adminView" class="hide">
+    <div class="card">
+      <video id="video" class="hide" playsinline muted></video>
+      <button class="btn soft" id="camBtn" style="margin-top:0">開啟後鏡頭掃碼</button>
+      <div class="norow">
+        <input type="text" id="noInput" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="4" placeholder="或輸入序號">
+        <button class="btn" id="noBtn">核銷</button>
+      </div>
+      <div id="scanMsg"></div>
+    </div>
+    <details id="listBox">
+      <summary>未領取名單（<span id="nPending">0</span>）</summary>
+      <div id="pendWrap"></div>
+    </details>
+    <details id="doneBox">
+      <summary>已領取名單與更正（<span id="nDone">0</span>）</summary>
+      <div id="listWrap"></div>
+    </details>
+  </section>
+
+  <div class="credit">
+    系統設計與開發｜北屯 I 人阿姨<br>
+    Threads｜<a href="https://www.threads.net/@kaoruhsu23" target="_blank" rel="noopener">@kaoruhsu23</a><br>
+    © 2026 AnnieHsu™ All Rights Reserved.<br>
+    版權所有，未經授權禁止重製或轉載。
+  </div>
+</div>
+
+<!-- 登入 -->
+<div class="mask hide" id="loginMask">
+  <div class="card">
+    <h2>管理者登入</h2>
+    <label for="pw">管理者密碼</label>
+    <input type="password" id="pw" inputmode="numeric" autocomplete="off">
+    <div id="loginMsg"></div>
+    <button class="btn" id="loginBtn">登入</button>
+    <button class="btn soft" id="loginCancel">取消</button>
+  </div>
+</div>
+
+<!-- 核銷：領取確認／重複警示 -->
+<div class="mask hide" id="scanMask">
+  <div class="card okbox" id="scanBox">
+    <div class="okt" id="scanTitle"></div>
+    <div class="okn" id="scanWho"></div>
+    <p class="hint" id="scanNote"></p>
+    <button class="btn big" id="scanOk">領取確認</button>
+    <button class="btn soft" id="scanCancel">取消</button>
+  </div>
+</div>
+
+<canvas id="cv" class="hide"></canvas>
+
+<script>
+/* ====== 設定：貼上 Apps Script 網頁應用程式網址 ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbz9hSD0WsAWden9QiVG0W_8ZXm9M_jFNP7DZfXGNpredR-snLZmeda39LUUH1iiOXqx/exec';
+/* =================================================== */
+
+const $ = id => document.getElementById(id);
+const LS_KEY = 'yushan_gift_v1', SS_KEY = 'yushan_admin_pw';
+let adminPw = sessionStorage.getItem(SS_KEY) || '';
+let mine = null, justBooked = false;   // {no, handle, email, redeemed}
+const pad3 = n => (/^\d+$/.test(String(n)) ? String(n).padStart(3, '0') : String(n));   // 序號固定 3 碼：001～111
+const normEm = s => String(s || '').trim().toLowerCase();
+function deviceId() {
+  try {
+    let v = localStorage.getItem('yushan_dev');
+    if (!v) { v = Date.now().toString(36) + Math.random().toString(36).slice(2, 12); localStorage.setItem('yushan_dev', v); }
+    return v;
+  } catch (e) { return ''; }
+}
+const EM_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+async function api(action, data) {
+  if (!API_URL) return { ok: false, msg: '尚未設定 API_URL' };
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ action }, data || {}))
+    });
+    return await res.json();
+  } catch (e) {
+    return { ok: false, msg: '連線失敗，請檢查網路後再試' };
+  }
+}
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const normAcc = s => String(s || '').replace(/[\s@＠]/g, '').toLowerCase();
+const msg = (el, type, html) => { el.innerHTML = html ? `<div class="msg ${type}">${html}</div>` : ''; };
+
+function showStats(s) {
+  if (!s) return;
+  $('sRemain').textContent = s.left;
+  $('sTotal').textContent = s.quota;
+  $('sIssued').textContent = s.booked;
+  if (s.redeemed !== undefined) $('sRedeemed').textContent = s.redeemed;
+  const full = Number(s.left) <= 0;
+  st.full = full;
+  if (s.state) { st.state = s.state; st.openText = s.openText; }
+  applyMode();
+}
+
+/* 「我要預約」／「查詢核銷號」切換 */
+const st = { full: false, state: 'before', openText: '12/26（六）上午 11:11 起' };   // 後端回報「已開放」之前，一律先鎖住
+let mode = 'book', modeTouched = false;
+function applyMode() {
+  if (!modeTouched && (st.full || st.state === 'after')) mode = 'find';   // 額滿或截止後預設為查詢
+  const book = mode === 'book';
+  $('tabBook').classList.toggle('on', book);
+  $('tabFind').classList.toggle('on', !book);
+  $('findHint').classList.toggle('hide', book);
+  $('folRow').classList.toggle('hide', !book);
+  $('folWarn').classList.toggle('hide', !book);
+  $('bookTip').classList.toggle('hide', !book);
+  $('bookNotes').classList.toggle('hide', !book);
+  $('fullBox').classList.toggle('hide', !(book && st.full));
+  const sb = $('stateBox'), closed = st.state === 'before' || st.state === 'after';
+  sb.classList.toggle('hide', !(book && closed));
+  if (st.state === 'before') sb.innerHTML = '目前尚無法預約<small>開放預約<br>' + esc(st.openText) + '</small>';
+  if (st.state === 'after') sb.innerHTML = '預約已截止<small>已預約者請點「查詢核銷號」。</small>';
+  $('claimBtn').textContent = book ? '確認預約' : '查詢核銷號';
+  const locked = book && (closed || st.full);
+  $('tabBook').classList.toggle('off', closed || st.full);
+  $('claimForm').classList.toggle('locked', locked);
+  ['acc', 'em', 'fol'].forEach(id => { $(id).disabled = locked; });
+  $('claimBtn').disabled = locked;
+  if (locked && st.state === 'before') $('claimBtn').textContent = '尚未開放預約';
+}
+
+/* ---------- 一般人員 ---------- */
+function saveLocal() {
+  try { if (mine) localStorage.setItem(LS_KEY, JSON.stringify({ handle: mine.handle, email: mine.email })); else localStorage.removeItem(LS_KEY); } catch (e) {}
+}
+function renderTicket() {
+  const has = !!mine;
+  $('claimCard').classList.toggle('hide', has);
+  $('ticketCard').classList.toggle('hide', !has);
+  if (!has) return;
+  $('tOk').classList.toggle('hide', !justBooked);
+  $('tNo').textContent = pad3(mine.no);
+  $('tWho').textContent = mine.handle;
+  const showQr = mine.qr && !mine.redeemed;
+  $('tQrBox').classList.toggle('hide', !showQr);
+  $('tLive').classList.toggle('hide', !showQr);
+  if (showQr) { const qr = qrcode(0, 'M'); qr.addData(pad3(mine.no)); qr.make(); $('tQr').src = qr.createDataURL(8, 0); }
+  else $('tQr').removeAttribute('src');
+  $('ticketCard').classList.toggle('used', !!mine.redeemed);
+  $('tBadge').className = 'badge ' + (mine.redeemed ? 'done' : 'wait');
+  $('tBadge').textContent = mine.redeemed ? '✓ 已領取' : (mine.qr ? '待核銷' : '✓ 已預約');
+  $('tHint').textContent = mine.redeemed ? '已領取完成。' : (mine.qr ? '領取時出示此即時畫面，不接受截圖。' : 'QR Code 僅於 ' + (mine.qrText || '領取時段') + ' 開放顯示，屆時請再查詢。');
+}
+function setMine(r, email) { mine = { no: r.no, handle: r.handle, email: email, redeemed: r.redeemed, qr: !!r.qr, qrText: r.qrText || '' }; saveLocal(); renderTicket(); }
+
+async function claim() {
+  const handle = normAcc($('acc').value), email = normEm($('em').value), book = mode === 'book';
+  if (!handle || !email) return msg($('claimMsg'), 'bad', '請輸入 Threads 帳號與 Email');
+  if (!/^[a-z0-9._]{1,30}$/.test(handle)) return msg($('claimMsg'), 'bad', 'Threads 帳號格式不正確（僅限英文、數字、. 和 _）');
+  if (!EM_RE.test(email)) return msg($('claimMsg'), 'bad', 'Email 格式不正確');
+  if (book && !$('fol').checked) return msg($('claimMsg'), 'bad', '請先追蹤 @kaoruhsu23 並勾選「我已追蹤」');
+  $('claimBtn').disabled = true;
+  msg($('claimMsg'), 'warn', book ? '處理中…' : '查詢中…');
+  const r = await api(book ? 'book' : 'find', book ? { handle, email, device: deviceId() } : { handle, email });
+  $('claimBtn').disabled = false;
+  showStats(r.stats); applyMode();
+  if (!r.ok) return msg($('claimMsg'), 'bad', esc(r.msg));
+  msg($('claimMsg'), '', '');
+  setMine(r, email);
+  justBooked = book && !r.existed; renderTicket();
+  window.scrollTo({ top: 0 });
+}
+async function refreshMine() {
+  const r = await api('find', { handle: mine.handle, email: mine.email });
+  showStats(r.stats);
+  if (r.ok) setMine(r, mine.email);
+  else if (r.notFound) { mine = null; saveLocal(); renderTicket(); }
+}
+async function refreshStats() { const r = await api('stats'); showStats(r.stats); }
+
+/* ---------- 管理者 ---------- */
+let tickets = [], busy = false, pending = null, lastNo = '', lastAt = 0;
+
+function setMode(isAdmin) {
+  $('userView').classList.toggle('hide', isAdmin);
+  $('adminView').classList.toggle('hide', !isAdmin);
+  
+  $('redWrap').classList.toggle('hide', !isAdmin);
+  document.body.classList.toggle('adm', isAdmin);
+  $('infoBox').classList.toggle('hide', isAdmin);
+  $('crumb').textContent = isAdmin ? '管理者（北屯 I 人）' : '';
+  $('adminBtn').textContent = isAdmin ? '登出' : '管理者（北屯 I 人）';
+  if (isAdmin) { loadList(); if (!stream) startCam(); } else stopCam();
+}
+function logout() { adminPw = ''; sessionStorage.removeItem(SS_KEY); setMode(false); refreshStats(); }
+async function login() {
+  const pw = $('pw').value;
+  if (!pw) return;
+  $('loginBtn').disabled = true;
+  const r = await api('login', { pw });
+  $('loginBtn').disabled = false;
+  if (!r.ok) return msg($('loginMsg'), 'bad', esc(r.msg));
+  adminPw = pw; sessionStorage.setItem(SS_KEY, pw);
+  $('pw').value = ''; msg($('loginMsg'), '', '');
+  $('loginMask').classList.add('hide');
+  showStats(r.stats); setMode(true);
+}
+
+function scanDialog(kind, title, who, note) {   // kind: confirm | alert | good
+  $('scanBox').classList.toggle('alert', kind === 'alert');
+  $('scanBox').classList.toggle('good', kind === 'good');
+  $('scanCancel').classList.toggle('hide', kind === 'good');
+  $('scanTitle').textContent = title;
+  $('scanWho').innerHTML = who;
+  $('scanNote').textContent = note || '';
+  $('scanOk').classList.toggle('hide', kind !== 'confirm');
+  $('scanCancel').textContent = kind === 'confirm' ? '取消' : '關閉';
+  $('scanMask').classList.remove('hide');
+}
+function closeScanDialog() {
+  $('scanMask').classList.add('hide');
+  pending = null; lastAt = Date.now();
+  if (!stream) $('noInput').focus();
+}
+const whoHtml = t => `第 <b>${esc(pad3(t.no))}</b> 號<br>${esc(t.handle)}`;
+function dupAlert(t) {
+  beep(false);
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 200]);
+  scanDialog('alert', '⚠ 重複領取', whoHtml(t), `已於 ${t.redeemedAt} 領取，不能重複領取。`);
+}
+
+/* 掃到或輸入序號 → 立刻跳出確認（用手上的名單，不等網路）→ 按一下「領取確認」就核銷 */
+let justDone = { no: '', at: 0 }, audioCtx = null;
+function beep(ok) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.frequency.value = ok ? 1200 : 300; g.gain.value = 0.25;
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (ok ? 0.12 : 0.45));
+  } catch (e) {}
+}
+async function check(raw, auto) {
+  const no = String(raw).replace(/\D/g, '');
+  if (!no || busy || pending) return;
+  $('noInput').value = '';
+  msg($('scanMsg'), '', '');
+  let t = tickets.filter(x => String(x.no) === String(Number(no)))[0];
+  if (!t) {   // 名單裡沒有（可能剛預約）→ 問一次後端
+    busy = true;
+    const r = await api('check', { pw: adminPw, no });
+    busy = false;
+    showStats(r.stats);
+    if (!r.ok) {
+      if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
+      return scanDialog('alert', '✗ 查無此號', '', r.msg || '');
+    }
+    t = r.rec;
+  }
+  if (t.redeemedAt) return dupAlert(t);
+  pending = t;
+  if (auto) return confirmRedeem(true);    // 鏡頭掃到：直接核銷，不用再按
+  if (navigator.vibrate) navigator.vibrate(60);
+  scanDialog('confirm', '尚未領取', whoHtml(t), '');
+}
+async function confirmRedeem(flash) {
+  if (!pending) return;
+  const t = pending;
+  closeScanDialog();                       // 先關視窗，馬上可以掃下一位
+  justDone = { no: String(t.no), at: Date.now() };
+  beep(true);
+  if (flash === true) {                    // 綠色大字閃 1 秒後自動關
+    scanDialog('good', '✓ 已領取', whoHtml(t), '');
+    setTimeout(() => { if ($('scanBox').classList.contains('good')) closeScanDialog(); }, 1000);
+  }
+  t.redeemedAt = '剛剛'; renderList();
+  msg($('scanMsg'), 'ok', `✓ 已領取：第 ${esc(pad3(t.no))} 號<small>${esc(t.handle)}</small>`);
+  if (navigator.vibrate) navigator.vibrate(120);
+  const r = await api('redeem', { pw: adminPw, no: t.no });
+  showStats(r.stats);
+  if (!r.ok) {
+    msg($('scanMsg'), '', '');
+    if (r.dup) dupAlert(r.rec); else { t.redeemedAt = ''; scanDialog('alert', '✗ 核銷失敗', whoHtml(t), r.msg || '請再試一次'); }
+  }
+  loadList();
+}
+
+/* 掃碼 */
+let stream = null, raf = 0;
+async function startCam() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    return msg($('scanMsg'), 'bad', '無法開啟鏡頭<small>請允許相機權限，或改用輸入號碼。</small>');
+  }
+  const v = $('video');
+  v.srcObject = stream; v.classList.remove('hide');
+  await v.play();
+  $('camBtn').textContent = '關閉鏡頭';
+  tick();
+}
+function stopCam() {
+  cancelAnimationFrame(raf);
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = null;
+  $('video').classList.add('hide');
+  $('camBtn').textContent = '開啟後鏡頭掃碼';
+}
+function tick() {
+  if (!stream) return;
+  const v = $('video'), cv = $('cv');
+  if (typeof jsQR !== 'function') { msg($('scanMsg'), 'bad', '掃碼元件載入失敗<small>請重新整理頁面，或改用輸入序號。</small>'); return; }
+  if (v.readyState >= 2 && v.videoWidth && !busy && !pending && $('scanMask').classList.contains('hide')) {
+    const scale = Math.min(1, 640 / v.videoWidth);
+    cv.width = Math.round(v.videoWidth * scale);
+    cv.height = Math.round(v.videoHeight * scale);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, cv.width, cv.height);
+    const hit = jsQR(ctx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+    if (hit && /^\d{1,4}$/.test(hit.data.trim())) {
+      const no = hit.data.trim(), now = Date.now();
+      const sameAsDone = String(Number(no)) === justDone.no && now - justDone.at < 15000;   // 剛核銷的人手機還舉著：不理它
+      if (!sameAsDone && !(no === lastNo && now - lastAt < 4000)) { lastNo = no; lastAt = now; check(no, true); }
+    }
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+/* 名單 */
+function renderList() {
+  const pend = tickets.filter(t => !t.redeemedAt), done = tickets.filter(t => t.redeemedAt);
+  $('nPending').textContent = pend.length;
+  $('nDone').textContent = done.length;
+  $('pendWrap').innerHTML = pend.length
+    ? `<table><thead><tr><th>#</th><th>Threads 帳號</th><th>預約時間</th><th></th></tr></thead><tbody>${pend.map(t => `
+    <tr><td><b>${esc(pad3(t.no))}</b></td><td>${esc(t.handle)}</td><td>${esc(t.bookedAt.slice(5, 16))}</td>
+      <td><button class="mini" data-no="${esc(t.no)}">核銷</button></td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint">沒有未領取的人。</p>';
+  $('listWrap').innerHTML = done.length
+    ? `<table><thead><tr><th>#</th><th>Threads 帳號</th><th>領取時間</th><th></th></tr></thead><tbody>${done.slice().sort((a, b) => a.redeemedAt < b.redeemedAt ? 1 : -1).map(t => `
+    <tr><td><b>${esc(pad3(t.no))}</b></td><td>${esc(t.handle)}</td><td>${esc(t.redeemedAt.length > 5 ? t.redeemedAt.slice(5, 16) : t.redeemedAt)}</td>
+      <td><button class="mini" data-undo="${esc(t.no)}">取消核銷</button></td></tr>`).join('')}</tbody></table>`
+    : '<p class="hint">還沒有人領取。</p>';
+}
+async function loadList() {
+  const r = await api('list', { pw: adminPw });
+  showStats(r.stats);
+  if (r.ok && !pending) { tickets = r.list; renderList(); }
+}
+
+/* ---------- 事件 ---------- */
+const stripAt = e => { const v = e.target.value.replace(/[@＠\s]/g, ''); if (v !== e.target.value) e.target.value = v; };
+$('acc').addEventListener('input', stripAt);
+$('claimBtn').onclick = claim;
+$('tabBook').onclick = () => { mode = 'book'; modeTouched = true; msg($('claimMsg'), '', ''); applyMode(); };
+$('tabFind').onclick = () => { mode = 'find'; modeTouched = true; msg($('claimMsg'), '', ''); applyMode(); };
+$('em').addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
+$('switchBtn').onclick = () => {
+  if (!confirm('要在這支手機改用其他帳號嗎？原預約仍保留，可用原 Threads 帳號查詢。')) return;
+  mine = null; justBooked = false; saveLocal(); renderTicket(); refreshStats();
+};
+$('adminBtn').onclick = () => {
+  if (adminPw) logout();
+  else { $('loginMask').classList.remove('hide'); $('pw').focus(); }
+};
+$('loginBtn').onclick = login;
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+$('loginCancel').onclick = () => { $('loginMask').classList.add('hide'); msg($('loginMsg'), '', ''); };
+$('noBtn').onclick = () => check($('noInput').value);
+$('noInput').addEventListener('keydown', e => { if (e.key === 'Enter') check($('noInput').value); });
+$('camBtn').onclick = () => (stream ? stopCam() : startCam());
+$('scanOk').onclick = () => confirmRedeem(false);
+$('scanCancel').onclick = closeScanDialog;
+$('pendWrap').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.no) check(b.dataset.no); });
+$('listWrap').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b || !b.dataset.undo) return;
+  if (!confirm(`確定取消第 ${b.dataset.undo} 號的核銷？`)) return;
+  const r = await api('undo', { pw: adminPw, no: b.dataset.undo });
+  showStats(r.stats); loadList();
+});
+
+/* 序號畫面的即時時鐘：截圖上的時間不會動，現場一眼可分辨 */
+setInterval(() => { const d = new Date(), p = n => String(n).padStart(2, '0'); const hms = p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); $('tClock').textContent = hms; $('nowClock').textContent = (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hms; }, 500);
+
+/* 每 2 秒同步（分頁在背景時暫停） */
+setInterval(() => {
+  if (document.hidden || !API_URL) return;
+  if (adminPw) { if (!busy && !pending && $('scanMask').classList.contains('hide')) loadList(); }
+  else if (mine) { if (!mine.redeemed) refreshMine(); }
+  else refreshStats();
+}, 2000);
+
+/* ---------- 啟動 ---------- */
+(async function init() {
+  applyMode();
+  if (!API_URL) $('cfgWarn').classList.remove('hide');
+  if (adminPw) {
+    const r = await api('login', { pw: adminPw });
+    if (r.ok) { showStats(r.stats); return setMode(true); }
+    adminPw = ''; sessionStorage.removeItem(SS_KEY);
+  }
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
+  if (saved && saved.handle && saved.email) { mine = { no: '…', handle: saved.handle, email: saved.email, redeemed: false, qr: false, qrText: '' }; await refreshMine(); if (mine && mine.no === '…') { mine = null; renderTicket(); } }
+  else refreshStats();
+})();
+</script>
+</body>
+</html>
