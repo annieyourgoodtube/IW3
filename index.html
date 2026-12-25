@@ -34,6 +34,9 @@
   .stat b{font-size:clamp(52px,16.5vw,80px);line-height:1;color:var(--gold);font-weight:800;margin:0 2px}
   .stat .sub.row{flex-basis:100%;text-align:center;font-size:clamp(22px,7vw,30px);font-weight:700;border-top:1px solid rgba(255,255,255,.25);margin-top:6px;padding-top:4px}
   .stat .sub.row .n{color:var(--gold)}
+  .stat .sub.fullrow{flex-basis:100%;text-align:center;background:var(--red);color:#fff;border-radius:12px;padding:6px 8px;margin-top:8px;font-size:clamp(20px,6.2vw,28px);font-weight:700;white-space:normal;line-height:1.3}
+  .stat .sub.fullrow small{display:block;font-size:.72em;font-weight:700;color:var(--gold)}
+  body.adm .stat .sub.fullrow{font-size:15px;padding:3px 8px;margin-top:4px}
   .stat .sub.now{flex-basis:100%;text-align:center;font-size:clamp(15px,4.6vw,20px);font-weight:400;opacity:.9;margin-top:2px}
   .stat .sub.now .n{font-weight:700;font-variant-numeric:tabular-nums}
   body.adm .stat .sub.now{font-size:14px}
@@ -150,7 +153,7 @@
     <div class="head1"><b class="one">12/26（六）上午 11:11 起 111 條額滿為止</b></div>
     <div><span class="tm">11:11</span><b>開放預約（預約完成後開放查詢）</b></div>
     <div><span class="tm">13:50</span><b>開放顯示 QR Code（至 15:00）</b></div>
-    <div><span class="tm">14:15</span><b>開始排隊</b></div>
+    <div><span class="tm">14:15</span><b>開始排隊，請主動顯示 QR Code</b></div>
     <div><span class="tm">14:30</span><b>核銷後陸續發放</b></div>
     <div><span class="tm">📍地點</span><b>水湳生態公園牌樓後方</b></div>
   </div>
@@ -160,6 +163,7 @@
   <div class="stat">
     <span class="sub">剩餘</span><b id="sRemain">–</b><span class="sub">/ <span id="sTotal">111</span> 條</span>
     <span class="sub row">已預約 <span id="sIssued" class="n">0</span> 條<span id="redWrap" class="hide">・已領取 <span id="sRedeemed" class="n">0</span></span></span>
+    <span class="sub fullrow hide" id="fullRow"></span>
     <span class="sub now">目前時間 <span id="nowClock" class="n"></span></span>
   </div>
 
@@ -262,7 +266,7 @@
 
 <script>
 /* ====== 設定：貼上 Apps Script 網頁應用程式網址 ====== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbz9hSD0WsAWden9QiVG0W_8ZXm9M_jFNP7DZfXGNpredR-snLZmeda39LUUH1iiOXqx/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby9PGCwEkabrYfysgulOtULN_E_Esl7FmiRCqv2Y-10pUaWvm0Th7lS55ic-8fnYcm8/exec';
 /* =================================================== */
 
 const $ = id => document.getElementById(id);
@@ -306,6 +310,12 @@ function showStats(s) {
   if (s.redeemed !== undefined) $('sRedeemed').textContent = s.redeemed;
   const full = Number(s.left) <= 0;
   st.full = full;
+  $('fullRow').classList.toggle('hide', !full);
+  if (full) {
+    let t = '';
+    if (s.fullSec !== undefined) { const m = Math.floor(s.fullSec / 60), c = s.fullSec % 60; t = '<small>開放後 ' + (m ? m + ' 分 ' : '') + c + ' 秒額滿</small>'; }
+    $('fullRow').innerHTML = '預約額滿' + t;
+  }
   if (s.state) { st.state = s.state; st.openText = s.openText; }
   applyMode();
 }
