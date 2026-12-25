@@ -97,6 +97,11 @@
   .ticket .no{font-size:clamp(84px,30vw,128px);letter-spacing:2px;line-height:1.05;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
   .ticket .who{font-size:20px;font-weight:700;overflow-wrap:anywhere}
   .qr{display:inline-block;background:#fff;padding:10px;border:2px solid var(--ink);border-radius:16px;margin:12px 0 6px}
+  .qrwait{width:min(220px,62vw);margin:12px auto 6px;border:2.5px dashed var(--line);border-radius:16px;padding:22px 8px;color:var(--muted);background:#f6f8f7;line-height:1.5}
+  .qrwait b{display:block;font-size:clamp(22px,6.6vw,28px);color:var(--red)}
+  .qrwait span{display:block;font-size:16px;font-weight:700;color:var(--ink)}
+  .qrwait small{display:block;font-size:14px}
+  .qrcap{font-size:14px;color:var(--muted);margin-bottom:4px}
   .qr img{display:block;width:min(200px,56vw);height:min(200px,56vw);image-rendering:pixelated}
   .live{font-size:15px;color:var(--muted)} .live b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
   .badge{display:inline-block;border-radius:999px;padding:6px 18px;font-weight:700;margin-top:10px}
@@ -144,7 +149,8 @@
   <header>
     <div class="toprow">
       <div class="crumb" id="crumb"></div>
-      <button class="ghost" id="adminBtn">管理者（北屯 I 人）</button>
+      <button class="ghost" id="helperBtn">小幫手</button>
+      <button class="ghost" id="adminBtn" style="margin-left:0">管理者（北屯 I 人）</button>
     </div>
     <h1 id="title">《玉山六獸・金彩迎春》飄帶</h1>
   </header>
@@ -193,7 +199,9 @@
       <div class="cap">您的序號</div>
       <div class="no" id="tNo"></div>
       <div class="who" id="tWho"></div>
+      <div class="qrwait hide" id="tQrWait"></div>
       <div class="qr" id="tQrBox"><img id="tQr" alt="核銷 QR Code"></div>
+      <div class="qrcap hide" id="tQrCap">QR Code 顯示至 15:00</div>
       <div class="live" id="tLive">現在時間 <b id="tClock"></b></div>
       <div><span class="badge wait" id="tBadge">待核銷</span></div>
       <p class="hint" id="tHint"></p>
@@ -242,8 +250,8 @@
 <!-- 登入 -->
 <div class="mask hide" id="loginMask">
   <div class="card">
-    <h2>管理者登入</h2>
-    <label for="pw">管理者密碼</label>
+    <h2 id="loginTitle">管理者登入</h2>
+    <label for="pw">密碼</label>
     <input type="password" id="pw" inputmode="numeric" autocomplete="off">
     <div id="loginMsg"></div>
     <button class="btn" id="loginBtn">登入</button>
@@ -266,12 +274,12 @@
 
 <script>
 /* ====== 設定：貼上 Apps Script 網頁應用程式網址 ====== */
-const API_URL = 'https://script.google.com/macros/s/AKfycbz2QZcvdT4UWaloYTBXhkwvN4Xrq6d74Eu-RHMSpF8YawvlhRuicXkUtnt5XX4Kqhci/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycby2C5YvBS5aLPYACkqmXdMkkc1xcmdLKU12zG4FgGIopEF5q2zwYxLENqUurJdCfDR0/exec';
 /* =================================================== */
 
 const $ = id => document.getElementById(id);
 const LS_KEY = 'yushan_gift_v1', SS_KEY = 'yushan_admin_pw';
-let adminPw = sessionStorage.getItem(SS_KEY) || '';
+let adminPw = sessionStorage.getItem(SS_KEY) || '', role = '';   // role：admin＝管理者，helper＝小幫手（只能核銷）
 let mine = null, justBooked = false;   // {no, handle, email, redeemed}
 const pad3 = n => (/^\d+$/.test(String(n)) ? String(n).padStart(3, '0') : String(n));   // 序號固定 3 碼：001～111
 const normEm = s => String(s || '').trim().toLowerCase();
@@ -365,15 +373,21 @@ function renderTicket() {
   $('tOk').classList.toggle('hide', !justBooked);
   $('tNo').textContent = pad3(mine.no);
   $('tWho').textContent = mine.handle;
-  const showQr = mine.qr && !mine.redeemed;
+  const over = st.state === 'closed';
+  const showQr = mine.qr && !mine.redeemed && !over;
+  $('tQrCap').classList.toggle('hide', !showQr);
+  const w = $('tQrWait');
+  w.classList.toggle('hide', showQr || mine.redeemed);
+  w.innerHTML = over ? '<span>活動已結束</span><small>QR Code 已停止顯示</small>'
+    : '<span>🔒 QR Code 尚未開放</span><b>13:50 開放顯示</b><small>' + esc(mine.qrText || '12/26 13:50～15:00') + '<br>時間到會自動出現</small>';
   $('tQrBox').classList.toggle('hide', !showQr);
   $('tLive').classList.toggle('hide', !showQr);
   if (showQr) { const qr = qrcode(0, 'M'); qr.addData(pad3(mine.no)); qr.make(); $('tQr').src = qr.createDataURL(8, 0); }
   else $('tQr').removeAttribute('src');
   $('ticketCard').classList.toggle('used', !!mine.redeemed);
   $('tBadge').className = 'badge ' + (mine.redeemed ? 'done' : 'wait');
-  $('tBadge').textContent = mine.redeemed ? '✓ 已領取' : (mine.qr ? '待核銷' : '✓ 已預約');
-  $('tHint').textContent = mine.redeemed ? '已領取完成。' : (mine.qr ? '領取時出示此即時畫面，不接受截圖。' : 'QR Code 僅於 ' + (mine.qrText || '領取時段') + ' 開放顯示，屆時請再查詢。');
+  $('tBadge').textContent = mine.redeemed ? '✓ 已領取' : (showQr ? '待核銷' : '✓ 已預約');
+  $('tHint').textContent = mine.redeemed ? '已領取完成。' : (showQr ? '領取時出示此即時畫面，不接受截圖。' : over ? '' : '14:15 開始排隊，請主動顯示 QR Code。');
 }
 function setMine(r, email) { mine = { no: r.no, handle: r.handle, email: email, redeemed: r.redeemed, qr: !!r.qr, qrText: r.qrText || '' }; saveLocal(); renderTicket(); }
 
@@ -398,6 +412,7 @@ async function refreshMine() {
   const r = await api('find', { handle: mine.handle, email: mine.email });
   showStats(r.stats);
   if (r.ok) setMine(r, mine.email);
+  else if (st.state === 'closed') renderTicket();   // 15:00 後：QR Code 收起來
   else if (r.notFound) { mine = null; saveLocal(); renderTicket(); }
 }
 async function refreshStats() { const r = await api('stats'); showStats(r.stats); }
@@ -406,17 +421,20 @@ async function refreshStats() { const r = await api('stats'); showStats(r.stats)
 let tickets = [], busy = false, pending = null, lastNo = '', lastAt = 0;
 
 function setMode(isAdmin) {
+  const isHelper = isAdmin && role === 'helper';
   $('userView').classList.toggle('hide', isAdmin);
   $('adminView').classList.toggle('hide', !isAdmin);
-  
   $('redWrap').classList.toggle('hide', !isAdmin);
   document.body.classList.toggle('adm', isAdmin);
   $('infoBox').classList.toggle('hide', isAdmin);
-  $('crumb').textContent = isAdmin ? '管理者（北屯 I 人）' : '';
+  $('crumb').textContent = isAdmin ? (isHelper ? '小幫手（只能核銷）' : '管理者（北屯 I 人）') : '';
   $('adminBtn').textContent = isAdmin ? '登出' : '管理者（北屯 I 人）';
-  if (isAdmin) { loadList(); if (!stream) startCam(); } else stopCam();
+  $('helperBtn').classList.toggle('hide', isAdmin);
+  $('listBox').classList.toggle('hide', isHelper);      // 小幫手看不到名單，也不能取消核銷
+  $('doneBox').classList.toggle('hide', isHelper);
+  if (isAdmin) { tickets = []; loadList(); if (!stream) startCam(); } else stopCam();
 }
-function logout() { adminPw = ''; sessionStorage.removeItem(SS_KEY); setMode(false); refreshStats(); }
+function logout() { adminPw = ''; role = ''; sessionStorage.removeItem(SS_KEY); setMode(false); refreshStats(); }
 async function login() {
   const pw = $('pw').value;
   if (!pw) return;
@@ -424,7 +442,7 @@ async function login() {
   const r = await api('login', { pw });
   $('loginBtn').disabled = false;
   if (!r.ok) return msg($('loginMsg'), 'bad', esc(r.msg));
-  adminPw = pw; sessionStorage.setItem(SS_KEY, pw);
+  adminPw = pw; role = r.role || 'admin'; sessionStorage.setItem(SS_KEY, pw);
   $('pw').value = ''; msg($('loginMsg'), '', '');
   $('loginMask').classList.add('hide');
   showStats(r.stats); setMode(true);
@@ -470,6 +488,7 @@ async function check(raw, auto) {
   $('noInput').value = '';
   msg($('scanMsg'), '', '');
   let t = tickets.filter(x => String(x.no) === String(Number(no)))[0];
+  if (!t && auto) return directRedeem(no);   // 鏡頭掃到、手上沒有名單（小幫手）：一次連線直接核銷
   if (!t) {   // 名單裡沒有（可能剛預約）→ 問一次後端
     busy = true;
     const r = await api('check', { pw: adminPw, no });
@@ -486,6 +505,22 @@ async function check(raw, auto) {
   if (auto) return confirmRedeem(true);    // 鏡頭掃到：直接核銷，不用再按
   if (navigator.vibrate) navigator.vibrate(60);
   scanDialog('confirm', '尚未領取', whoHtml(t), '');
+}
+async function directRedeem(no) {
+  busy = true;
+  const r = await api('redeem', { pw: adminPw, no });
+  busy = false;
+  showStats(r.stats);
+  if (r.ok) {
+    justDone = { no: String(Number(no)), at: Date.now() };
+    beep(true);
+    if (navigator.vibrate) navigator.vibrate(120);
+    scanDialog('good', '✓ 已領取', whoHtml(r.rec), '');
+    setTimeout(() => { if ($('scanBox').classList.contains('good')) closeScanDialog(); }, 1000);
+    msg($('scanMsg'), 'ok', `✓ 已領取：第 ${esc(pad3(r.rec.no))} 號<small>${esc(r.rec.handle)}</small>`);
+    loadList();
+  } else if (r.dup) dupAlert(r.rec);
+  else { beep(false); scanDialog('alert', '✗ 無法核銷', '', r.msg || '請再試一次'); }
 }
 async function confirmRedeem(flash) {
   if (!pending) return;
@@ -567,6 +602,7 @@ function renderList() {
     : '<p class="hint">還沒有人領取。</p>';
 }
 async function loadList() {
+  if (role === 'helper') { const h = await api('login', { pw: adminPw }); showStats(h.stats); return; }   // 小幫手只更新數字
   const r = await api('list', { pw: adminPw });
   showStats(r.stats);
   if (r.ok && !pending) { tickets = r.list; renderList(); }
@@ -583,10 +619,9 @@ $('switchBtn').onclick = () => {
   if (!confirm('要在這支手機改用其他帳號嗎？原預約仍保留，可用原 Threads 帳號查詢。')) return;
   mine = null; justBooked = false; saveLocal(); renderTicket(); refreshStats();
 };
-$('adminBtn').onclick = () => {
-  if (adminPw) logout();
-  else { $('loginMask').classList.remove('hide'); $('pw').focus(); }
-};
+const openLogin = title => { $('loginTitle').textContent = title; $('loginMask').classList.remove('hide'); $('pw').focus(); };
+$('adminBtn').onclick = () => { if (adminPw) logout(); else openLogin('管理者登入'); };
+$('helperBtn').onclick = () => openLogin('小幫手登入');
 $('loginBtn').onclick = login;
 $('pw').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
 $('loginCancel').onclick = () => { $('loginMask').classList.add('hide'); msg($('loginMsg'), '', ''); };
@@ -621,7 +656,7 @@ setInterval(() => {
   if (!API_URL) $('cfgWarn').classList.remove('hide');
   if (adminPw) {
     const r = await api('login', { pw: adminPw });
-    if (r.ok) { showStats(r.stats); return setMode(true); }
+    if (r.ok) { role = r.role || 'admin'; showStats(r.stats); return setMode(true); }
     adminPw = ''; sessionStorage.removeItem(SS_KEY);
   }
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LS_KEY)); } catch (e) {}
