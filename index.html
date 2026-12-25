@@ -170,9 +170,9 @@
   <!-- ===== 一般人員 ===== -->
   <section id="userView">
     <div class="card" id="claimCard">
-      <div class="tabs"><button id="tabBook" class="on">我要預約</button><button id="tabFind">查詢核銷號</button></div>
+      <div class="tabs"><button id="tabBook" class="on">我要預約</button><button id="tabFind">查詢／領取核銷</button></div>
       <p class="tip" id="bookTip">每個 Threads 帳號及 Email 各限預約一次，依預約順序給號。<br>同一支手機僅限預約一次。</p>
-      <p class="tip hide" id="findHint">輸入預約時的 Threads 帳號和 Email，兩者相符即顯示序號；QR Code 僅 12/26 13:50～15:00 開放顯示。</p>
+      <p class="tip hide" id="findHint">查詢開放時間：12/26（六）11:11～15:00。<br>輸入預約時的 Threads 帳號和 Email，兩者相符即顯示序號；QR Code 僅 13:50～15:00 開放顯示。</p>
       <div class="full hide" id="fullBox">預約額滿<small>名額已全數預約完畢。</small></div>
       <div class="msg warn hide" id="stateBox"></div>
       <div id="claimForm">
@@ -203,7 +203,7 @@
     <div class="how">
       <b>📱 【預約及領取方式】</b>
       <p>① 預約成功後僅會取得序號。</p>
-      <p>② 12/26 當天 13:50～15:00，請點選「查詢核銷號」，輸入預約時相同的 Threads 帳號和 Email，即可顯示 QR Code。</p>
+      <p>② 12/26 當天 13:50～15:00，請點選「查詢／領取核銷」，輸入預約時相同的 Threads 帳號和 Email，即可顯示 QR Code。</p>
       <p>③ 排隊時請提前開啟 QR Code 畫面，現場出示即時畫面供掃描核銷。</p>
       <p class="no">⚠️ 恕不接受截圖領取，請務必攜帶本人手機！</p>
       <p>感謝大家的配合！💕</p>
@@ -266,7 +266,7 @@
 
 <script>
 /* ====== 設定：貼上 Apps Script 網頁應用程式網址 ====== */
-const API_URL = 'https://script.google.com/macros/s/AKfycby9PGCwEkabrYfysgulOtULN_E_Esl7FmiRCqv2Y-10pUaWvm0Th7lS55ic-8fnYcm8/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbz2QZcvdT4UWaloYTBXhkwvN4Xrq6d74Eu-RHMSpF8YawvlhRuicXkUtnt5XX4Kqhci/exec';
 /* =================================================== */
 
 const $ = id => document.getElementById(id);
@@ -316,16 +316,19 @@ function showStats(s) {
     if (s.fullSec !== undefined) { const m = Math.floor(s.fullSec / 60), c = s.fullSec % 60; t = '<small>開放後 ' + (m ? m + ' 分 ' : '') + c + ' 秒額滿</small>'; }
     $('fullRow').innerHTML = '預約額滿' + t;
   }
-  if (s.state) { st.state = s.state; st.openText = s.openText; }
+  if (s.state) { st.state = s.state; st.openText = s.openText; if (s.findText) st.findText = s.findText; }
   applyMode();
 }
 
-/* 「我要預約」／「查詢核銷號」切換 */
-const st = { full: false, state: 'before', openText: '12/26（六）上午 11:11 起' };   // 後端回報「已開放」之前，一律先鎖住
+/* 「我要預約」／「查詢／領取核銷」切換 */
+const st = { full: false, wasFull: false, state: 'before', openText: '12/26（六）上午 11:11 起', findText: '12/26（六）11:11～15:00' };   // 後端回報「已開放」之前，一律先鎖住
 let mode = 'book', modeTouched = false;
 function applyMode() {
-  if (!modeTouched && (st.full || st.state === 'after')) mode = 'find';   // 額滿或截止後預設為查詢
+  if (st.full && !st.wasFull) { mode = 'find'; }            // 一額滿就直接切到「查詢／領取核銷」
+  st.wasFull = st.full;
+  if (st.full && mode === 'book') mode = 'find';            // 額滿後不再停在預約
   const book = mode === 'book';
+  const before = st.state === 'before', closed = st.state === 'closed';
   $('tabBook').classList.toggle('on', book);
   $('tabFind').classList.toggle('on', !book);
   $('findHint').classList.toggle('hide', book);
@@ -333,18 +336,21 @@ function applyMode() {
   $('folWarn').classList.toggle('hide', !book);
   $('bookTip').classList.toggle('hide', !book);
   $('bookNotes').classList.toggle('hide', !book);
-  $('fullBox').classList.toggle('hide', !(book && st.full));
-  const sb = $('stateBox'), closed = st.state === 'before' || st.state === 'after';
-  sb.classList.toggle('hide', !(book && closed));
-  if (st.state === 'before') sb.innerHTML = '目前尚無法預約<small>開放預約<br>' + esc(st.openText) + '</small>';
-  if (st.state === 'after') sb.innerHTML = '預約已截止<small>已預約者請點「查詢核銷號」。</small>';
-  $('claimBtn').textContent = book ? '確認預約' : '查詢核銷號';
-  const locked = book && (closed || st.full);
-  $('tabBook').classList.toggle('off', closed || st.full);
+  $('fullBox').classList.add('hide');
+  // 預約：11:11 前、15:00 後、額滿都鎖；查詢：只在 11:11～15:00 開放
+  const locked = (before || closed) || (book && st.full);
+  const sb = $('stateBox');
+  sb.classList.toggle('hide', !(before || closed));
+  if (before) sb.innerHTML = (book ? '目前尚無法預約<small>開放預約<br>' + esc(st.openText) : '目前尚未開放查詢<small>開放查詢<br>' + esc(st.findText)) + '</small>';
+  if (closed) sb.innerHTML = '活動已結束<small>' + (book ? '預約' : '查詢') + '已截止</small>';
+  $('tabBook').classList.toggle('off', before || closed || st.full);
+  $('tabFind').classList.toggle('off', before || closed);
   $('claimForm').classList.toggle('locked', locked);
   ['acc', 'em', 'fol'].forEach(id => { $(id).disabled = locked; });
   $('claimBtn').disabled = locked;
-  if (locked && st.state === 'before') $('claimBtn').textContent = '尚未開放預約';
+  $('claimBtn').textContent = book
+    ? (before ? '尚未開放預約' : closed ? '活動已結束' : '確認預約')
+    : (before ? '尚未開放查詢' : closed ? '查詢已截止' : '查詢／領取核銷');
 }
 
 /* ---------- 一般人員 ---------- */
@@ -570,7 +576,7 @@ async function loadList() {
 const stripAt = e => { const v = e.target.value.replace(/[@＠\s]/g, ''); if (v !== e.target.value) e.target.value = v; };
 $('acc').addEventListener('input', stripAt);
 $('claimBtn').onclick = claim;
-$('tabBook').onclick = () => { mode = 'book'; modeTouched = true; msg($('claimMsg'), '', ''); applyMode(); };
+$('tabBook').onclick = () => { if (st.full) return; mode = 'book'; modeTouched = true; msg($('claimMsg'), '', ''); applyMode(); };
 $('tabFind').onclick = () => { mode = 'find'; modeTouched = true; msg($('claimMsg'), '', ''); applyMode(); };
 $('em').addEventListener('keydown', e => { if (e.key === 'Enter') claim(); });
 $('switchBtn').onclick = () => {
